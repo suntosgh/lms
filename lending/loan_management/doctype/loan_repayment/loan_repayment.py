@@ -1744,8 +1744,14 @@ class LoanRepayment(LoanController):
 					"monthly_repayment_amount",
 				)
 
-				if (flt(amount_paid, precision) < monthly_repayment_amount) or (
-					flt(amount_paid, precision) > (2 * monthly_repayment_amount)
+				if not monthly_repayment_amount:
+					frappe.throw(_("Cannot process Advance Payment: No active Loan Repayment Schedule found for this loan"))
+
+				monthly_repayment_amount = flt(monthly_repayment_amount, precision)
+				amount_paid = flt(amount_paid, precision)
+
+				if (amount_paid < monthly_repayment_amount) or (
+					amount_paid > (2 * monthly_repayment_amount)
 				):
 					frappe.throw(_("Amount for advance payment must be between one to two EMI amount"))
 
